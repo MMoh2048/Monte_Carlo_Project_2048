@@ -1,0 +1,8 @@
+# E2. Exploration : à jouer en premier, sur des graines réservées au réglage.
+name = "e2_exploration"
+agents = ["uct_chance"]
+n_simulations = [400]
+rollouts = ["uniform"]
+c = [0.0, 0.1, 0.3, 1.0, 1.4]
+n_games = 100  # À CONFIRMER : la fiche ne fixe pas ce nombre pour E2
+first_seed = 0

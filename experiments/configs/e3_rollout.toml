@@ -1,0 +1,9 @@
+# E3. Politique de rollout, à budget fixe.
+name = "e3_rollout"
+agents = ["flat", "uct_chance"]
+n_simulations = [400]
+rollouts = ["uniform", "greedy", "corner"]
+epsilon = 0.1  # À CONFIRMER : la fiche ne fixe pas epsilon
+# c = [...]  # À FIXER : valeur choisie en E2
+n_games = 260
+first_seed = 100000

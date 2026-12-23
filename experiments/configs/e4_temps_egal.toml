@@ -1,0 +1,7 @@
+# E4. Meilleure configuration de chaque agent, à durée par coup égale.
+name = "e4_temps_egal"
+agents = ["flat", "flat_ucb", "uct_naive", "uct_chance"]
+# time_per_move_ms = ...  # À FIXER : même durée pour tous
+# n_simulations, rollouts et c : À FIXER d'après E1, E2 et E3
+n_games = 260
+first_seed = 100000
