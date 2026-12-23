@@ -29,3 +29,4 @@ dist/
 Thumbs.db
 
 # results/ est volontairement versionné : les données brutes font partie du rendu.
+Claude outputs/
