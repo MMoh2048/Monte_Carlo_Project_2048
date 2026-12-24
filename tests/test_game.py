@@ -1,19 +1,10 @@
 """Règles de 2048, telles que fixées dans la fiche de projet.
-
-Ces tests sont écrits avant le simulateur. Tant que ``game.py`` lève
-``NotImplementedError``, ils comptent comme échecs attendus (xfail). Dès qu'une
-fonction est écrite, ``strict=True`` les fait échouer jusqu'au retrait de
-``pytestmark`` : à supprimer dans la pull request du simulateur.
 """
 
 import numpy as np
 import pytest
 
 from mc2048 import game
-
-pytestmark = pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="simulateur pas encore écrit"
-)
 
 # Damier sans fusion possible : partie terminée.
 BLOCKED = np.array([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]], dtype=np.int64)

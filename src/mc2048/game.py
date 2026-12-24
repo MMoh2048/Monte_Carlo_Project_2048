@@ -8,17 +8,17 @@ Conventions partagées par tout le projet :
 - l'aléa passe toujours par un ``numpy.random.Generator`` donné en argument, pour
   qu'une partie soit reproductible à partir de sa graine.
 
-À FAIRE (semaine 1) : écrire ces fonctions et les compiler avec ``@numba.njit``.
-Numba accepte un ``Generator`` en argument d'une fonction compilée.
 """
 
 import numpy as np
+from numba import njit
 
 SIZE = 4
 LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3
 ACTIONS = (LEFT, RIGHT, UP, DOWN)
 PROBA_TUILE_4 = 0.1
 
+@njit
 def merge_line(line: np.ndarray) -> tuple[np.ndarray, int]:
     """Tasse et fusionne une ligne vers la gauche, sans modifier ``line``."""
     result = np.zeros(SIZE, dtype=np.int64)
@@ -44,7 +44,7 @@ def merge_line(line: np.ndarray) -> tuple[np.ndarray, int]:
         
     return result, reward
 
-
+@njit
 def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
     """Joue ``action`` sans ajouter de tuile et sans modifier ``board``.
 
@@ -78,7 +78,7 @@ def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
 
     
 
-
+@njit
 def legal_actions(board: np.ndarray) -> np.ndarray:
     """Actions qui modifient la grille, dans l'ordre croissant."""
     actions = []
@@ -89,13 +89,13 @@ def legal_actions(board: np.ndarray) -> np.ndarray:
     return np.array(actions, dtype=np.int64)
     
 
-
+@njit
 def is_terminal(board: np.ndarray) -> bool:
     """Vrai si aucun coup n'est légal. Atteindre 2048 n'arrête pas la partie."""
     return len(legal_actions(board))==0
     
 
-
+@njit
 def spawn_tile(board: np.ndarray, rng: np.random.Generator) -> None:
     """Ajoute, en place, une tuile sur une case vide choisie uniformément.
 
@@ -115,7 +115,7 @@ def spawn_tile(board: np.ndarray, rng: np.random.Generator) -> None:
         board[row, col] = 2
     
 
-
+@njit
 def new_game(rng: np.random.Generator) -> np.ndarray:
     """Grille de départ : vide, plus deux tuiles tirées par ``spawn_tile``."""
     board = np.zeros((SIZE, SIZE), dtype=np.int64)
