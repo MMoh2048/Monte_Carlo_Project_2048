@@ -29,7 +29,7 @@ def merge_line(line: np.ndarray) -> tuple[np.ndarray, int]:
     for value in line:
         if value == 0:
             continue # 1. Case vide 
-        
+
         # 2. Même valeur que result[pos - 1], et can_merge est vrai : fusionner
         if can_merge and result[pos - 1] == value:
             result[pos - 1] = 2 * value
@@ -52,7 +52,31 @@ def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
     créées par fusion. ``changé`` vaut ``False`` si le coup est illégal.
     Une tuile issue d'une fusion ne peut pas fusionner une seconde fois.
     """
-    raise NotImplementedError
+    result = np.zeros((SIZE, SIZE), dtype=np.int64)
+    reward = 0
+
+    for i in range(SIZE):
+        if action == LEFT:
+            merged, gain = merge_line(board[i, :])
+            result[i, :] = merged
+        elif action == RIGHT:
+            merged, gain = merge_line(board[i, ::-1])
+            result[i, ::-1] = merged
+        elif action == UP:
+            merged, gain = merge_line(board[:,i])
+            result[:,i] = merged
+        else:  
+            merged, gain = merge_line(board[::-1,i])
+            result[::-1,i] = merged
+        reward += gain
+
+    changed = not np.array_equal(board,result)  # vrai si result est différent de board
+    
+    return result, reward, changed
+
+
+
+    
 
 
 def legal_actions(board: np.ndarray) -> np.ndarray:
