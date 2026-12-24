@@ -81,12 +81,19 @@ def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
 
 def legal_actions(board: np.ndarray) -> np.ndarray:
     """Actions qui modifient la grille, dans l'ordre croissant."""
-    raise NotImplementedError
+    actions = []
+    for action in ACTIONS:
+        _, _, changed = move(board, action)
+        if changed :
+            actions.append(action)
+    return np.array(actions, dtype=np.int64)
+    
 
 
 def is_terminal(board: np.ndarray) -> bool:
     """Vrai si aucun coup n'est légal. Atteindre 2048 n'arrête pas la partie."""
-    raise NotImplementedError
+    return len(legal_actions(board))==0
+    
 
 
 def spawn_tile(board: np.ndarray, rng: np.random.Generator) -> None:
