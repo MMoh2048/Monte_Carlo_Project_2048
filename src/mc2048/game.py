@@ -101,9 +101,25 @@ def spawn_tile(board: np.ndarray, rng: np.random.Generator) -> None:
 
     La tuile vaut 2 avec probabilité 0,9 et 4 avec probabilité 0,1.
     """
-    raise NotImplementedError
+    # 1. Repérer les cases vides : une ligne [ligne, colonne] par case vide
+    empty = np.argwhere(board==0)
+
+    # 2. En choisir une au hasard, avec la même chance pour chacune
+    index = rng.integers(0,len(empty))
+    row, col = empty[index]
+
+    # 3. Choisir la valeur : 4 avec probabilité PROBA_TUILE_4, sinon 2
+    if rng.random() < PROBA_TUILE_4 :
+        board[row, col] = 4
+    else:
+        board[row, col] = 2
+    
 
 
 def new_game(rng: np.random.Generator) -> np.ndarray:
     """Grille de départ : vide, plus deux tuiles tirées par ``spawn_tile``."""
-    raise NotImplementedError
+    board = np.zeros((SIZE, SIZE), dtype=np.int64)
+    spawn_tile(board, rng) # ajouter une première tuile
+    spawn_tile(board, rng)# ajouter une deuxième tuile
+    return board
+    
