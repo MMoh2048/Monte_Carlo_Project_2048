@@ -19,6 +19,31 @@ LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3
 ACTIONS = (LEFT, RIGHT, UP, DOWN)
 PROBA_TUILE_4 = 0.1
 
+def merge_line(line: np.ndarray) -> tuple[np.ndarray, int]:
+    """Tasse et fusionne une ligne vers la gauche, sans modifier ``line``."""
+    result = np.zeros(SIZE, dtype=np.int64)
+    reward = 0
+    pos = 0            # prochaine case libre dans result
+    can_merge = False  # la dernière tuile posée peut-elle encore fusionner ?
+
+    for value in line:
+        if value == 0:
+            continue # 1. Case vide 
+        
+        # 2. Même valeur que result[pos - 1], et can_merge est vrai : fusionner
+        if can_merge and result[pos - 1] == value:
+            result[pos - 1] = 2 * value
+            reward += 2 * value
+            can_merge = False
+        
+        # 3. Sinon : poser la tuile
+        else :
+            result[pos] = value
+            pos += 1
+            can_merge = True
+        
+    return result, reward
+
 
 def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
     """Joue ``action`` sans ajouter de tuile et sans modifier ``board``.
