@@ -72,12 +72,23 @@ class UCTNaiveAgent(UCBAgent):
 
     def _expand(self, node: Node, rng: np.random.Generator) -> Node:
         """Phase 2 : ajoute un enfant à node et le renvoie."""
-        # 1. Aucun coup à essayer (fin de partie) : renvoyer node
-        # 2. Retirer un coup au hasard de node.untried (pop et rng.integers)
-        # 3. Jouer ce coup (move), puis ajouter UNE tuile (spawn_tile)
-        # 4. Créer l'enfant. Son gain = gain de node + récompense du coup
-        # 5. L'ajouter à node.children et le renvoyer
-        raise NotImplementedError
+        # Fin de partie : aucun coup à essayer
+        if len(node.untried) == 0:
+            return node
+
+        # Retirer un coup au hasard
+        action = node.untried.pop(rng.integers(len(node.untried)))
+
+        # Jouer ce coup, puis ajouter une tuile
+        board, reward, _ = move(node.board, action)
+        spawn_tile(board, rng)
+
+        # Créer l'enfant et le relier à son parent
+        child = Node(board, node.gain + reward, node, action)
+        
+        node.children.append(child)
+
+        return child
 
     
 
