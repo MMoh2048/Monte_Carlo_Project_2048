@@ -23,7 +23,7 @@ Sous Linux ou macOS, l'activation devient `source .venv/bin/activate`.
 | --- | --- | --- |
 | Tests | `pytest` | oui |
 | Style | `ruff check .` | oui |
-| Lancer une expérience | `python experiments/run.py experiments/configs/e1_budget.toml` | semaine 2 |
+| Lancer une expérience | `python experiments/run.py experiments/configs/e1_budget.toml` | oui |
 | Régénérer les figures | `python analysis/make_figures.py` | semaine 6 |
 
 ## Structure
