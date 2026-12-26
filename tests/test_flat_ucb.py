@@ -47,6 +47,23 @@ def test_budget_goes_to_the_best_action(monkeypatch):
     assert set(simulated) == {game.LEFT, game.RIGHT, game.DOWN}
 
 
+@pytest.mark.parametrize(
+    ("choices", "expected"),
+    [
+        ([0, 1, 1, 1, 2], game.RIGHT),  # le plus visité, malgré la moyenne de gauche
+        ([0, 0, 1, 1, 2], game.LEFT),  # égalité de visites : la meilleure moyenne
+    ],
+)
+def test_final_action_is_the_most_visited(monkeypatch, choices, expected):
+    """Gauche a la meilleure moyenne. On impose ici la répartition des simulations."""
+    points = {game.LEFT: 3000.0, game.RIGHT: 2000.0, game.DOWN: 1000.0}
+    planned = iter(choices)
+    monkeypatch.setattr(flat_ucb, "choose_ucb", lambda *args: next(planned))
+    monkeypatch.setattr(flat_ucb, "simulate", lambda board, action, *args: points[action])
+    agent = FlatUCBAgent(len(choices), c=0.3)
+    assert agent.select_action(BOARD, np.random.default_rng(0)) == expected
+
+
 @pytest.mark.parametrize("n_simulations", [1, 12])
 def test_action_is_legal_and_game_is_reproducible(n_simulations):
     agent = FlatUCBAgent(n_simulations, c=0.3)
