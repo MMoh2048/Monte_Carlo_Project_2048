@@ -53,11 +53,11 @@ class FlatUCBAgent(UCBAgent):
             low = min(low, points)
             high = max(high, points)
 
-        # Comme Flat MC : on joue le coup qui a la meilleure moyenne.
+        # On joue le coup le plus visité. En cas d'égalité, la meilleure moyenne décide.
         best_i = 0
-        best_mean = -1.0
-        for i in range(len(actions)):
-            if counts[i] > 0 and totals[i] / counts[i] > best_mean:
-                best_mean = totals[i] / counts[i]
+        for i in range(1, len(actions)):
+            if counts[i] > counts[best_i]:
                 best_i = i
+            elif counts[i] == counts[best_i] and totals[i] > totals[best_i]:
+                best_i = i  # même nombre de visites : comparer les totaux suffit
         return int(actions[best_i])
