@@ -58,20 +58,33 @@ class UCTChanceAgent(UCTNaiveAgent):
 
     def _draw_tile(self, chance: ChanceNode, rng: np.random.Generator) -> tuple[Node, bool]:
         """Tire une tuile. Renvoie le nœud de décision obtenu et s'il est nouveau."""
-        # 1. Copier chance.board, puis ajouter une tuile sur la copie
-        # 2. key = board.tobytes() : identifie la grille obtenue
-        # 3. key déjà dans chance.children : renvoyer ce nœud et False
-        # 4. Sinon : créer le Node (même gain, parent = chance), le ranger dans
-        #    chance.children[key], puis le renvoyer avec True
-        raise NotImplementedError
+        # Copier la grille, puis ajouter une tuile sur la copie
+        board = chance.board.copy()
+        spawn_tile(board, rng)
+        key = board.tobytes()
+
+        # Grille déjà vue : renvoyer son nœud
+        if key in chance.children:
+            return chance.children[key], False
+
+        # Grille nouvelle : créer son nœud et le ranger
+        child = Node(board, chance.gain, chance)
+        chance.children[key] = child
+        return child, True 
 
     def _descend(self, node: Node, rng: np.random.Generator) -> Node:
         """Phases 1 et 2 : descend dans l'arbre jusqu'à une grille nouvelle ou bloquée."""
-        # Tant qu'il reste des coups à essayer OU qu'il y a des enfants :
-        #     s'il reste un coup à essayer : chance = _try_action
-        #     sinon : chance = enfant de plus grande note UCB
-        #     tirer une tuile depuis chance
-        #     si la grille est nouvelle : la renvoyer
-        #     sinon : continuer depuis cette grille
-        # Fin de partie : renvoyer node
-        raise NotImplementedError
+        while len(node.untried) != 0 or len(node.children) != 0:
+            # Choisir le coup
+            if len(node.untried) != 0:
+                chance = self._try_action(node, rng)
+            else:
+                chance = max(node.children, key=self._ucb)
+
+            # Tirer la tuile
+            node, is_new = self._draw_tile(chance, rng)
+            if is_new:
+                return node
+
+        # Fin de partie
+        return node
