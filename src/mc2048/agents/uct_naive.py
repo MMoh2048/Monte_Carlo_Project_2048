@@ -40,6 +40,8 @@ class UCTNaiveAgent(UCBAgent):
 
         return max(root.children, key=lambda child: child.visits).action
 
+    
+
     def _ucb(self, child: Node) -> float:
         """Score UCB d'un enfant : moyenne normalisée + bonus d'exploration."""
         # 1. Moyenne des scores de child
@@ -55,12 +57,18 @@ class UCTNaiveAgent(UCBAgent):
         bonus = self.c * math.sqrt(math.log(child.parent.visits) / child.visits)
         return q + bonus
 
+
+
     def _select(self, node: Node) -> Node:
         """Phase 1 : descend par UCB jusqu'à un nœud à agrandir ou une fin de partie."""
         # Tant que tous les coups de node ont été essayés ET qu'il a des enfants :
-        
+        while len (node.untried) == 0  and len(node.children)!=0:
+            node = max(node.children, key=self._ucb)
+
         #     node devient son enfant de plus grand score UCB
-        raise NotImplementedError
+        return node
+
+    
 
     def _expand(self, node: Node, rng: np.random.Generator) -> Node:
         """Phase 2 : ajoute un enfant à node et le renvoie."""
@@ -71,15 +79,30 @@ class UCTNaiveAgent(UCBAgent):
         # 5. L'ajouter à node.children et le renvoyer
         raise NotImplementedError
 
+    
+
     def _rollout(self, node: Node, rng: np.random.Generator) -> float:
         """Phase 3 : finit la partie avec la politique de rollout (déjà écrite par B)."""
         if self.rollout == "uniform":  # la seule politique sans epsilon
             return ROLLOUTS["uniform"](node.board, rng)
         return ROLLOUTS[self.rollout](node.board, rng, self.epsilon)
 
+    
+
     def _backpropagate(self, node: Node, score: float) -> None:
         """Phase 4 : enregistre score dans node et dans tous ses ancêtres."""
         # 1. Mettre à jour self.low et self.high avec score
+        self.high= max(self.high, score)
+        self.low= min(self.low, score)
+
         # 2. Tant que node n'est pas None :
-        #        ajouter 1 à visits, ajouter score à total, remonter au parent
-        raise NotImplementedError
+        # ajouter 1 à visits, ajouter score à total, remonter au parent
+        while node is not None :
+            node.visits+= 1
+            node.total+= score
+
+            node= node.parent
+            
+        
+
+       
