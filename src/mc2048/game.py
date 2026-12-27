@@ -153,12 +153,22 @@ def spawn_tile(board: np.ndarray, rng: np.random.Generator) -> None:
 
     La tuile vaut 2 avec probabilité 0,9 et 4 avec probabilité 0,1.
     """
-    # 1. Repérer les cases vides : une ligne [ligne, colonne] par case vide
-    empty = np.argwhere(board==0)
+    # 1. Compter les cases vides
+    n_empty = 0
+    for i in range(SIZE):
+        for j in range(SIZE):
+            if board[i,j] == 0:
+                n_empty += 1
 
-    # 2. En choisir une au hasard, avec la même chance pour chacune
-    index = rng.integers(0,len(empty))
-    row, col = empty[index]
+    # 2. Tirer un numéro, puis avancer jusqu'à cette case vide
+    index = rng.integers(0, n_empty)
+    row = col = 0
+    for i in range(SIZE):
+        for j in range(SIZE):
+            if board[i, j] == 0:
+                if index == 0 :
+                    row, col = i,j 
+                index -= 1
 
     # 3. Choisir la valeur : 4 avec probabilité PROBA_TUILE_4, sinon 2
     if rng.random() < PROBA_TUILE_4 :
