@@ -92,3 +92,21 @@ def test_compare_is_symmetric():
     p_ba, effect_ba = stats.compare_scores(SCORES + 3000, SCORES)
     assert p_ab == pytest.approx(p_ba)
     assert effect_ab == pytest.approx(1 - effect_ba)
+
+def test_holm_known_example():
+    adjusted = stats.holm(np.array([0.01, 0.04, 0.03, 0.005]))
+    assert adjusted == pytest.approx([0.03, 0.06, 0.06, 0.02])
+
+
+def test_holm_never_exceeds_1():
+    assert stats.holm(np.array([0.5, 0.6, 0.9])) == pytest.approx([1, 1, 1])
+
+
+def test_holm_single_comparison_is_unchanged():
+    assert stats.holm(np.array([0.03])) == pytest.approx([0.03])
+
+
+def test_holm_does_not_modify_its_input():
+    p_values = np.array([0.04, 0.01])
+    stats.holm(p_values)
+    assert p_values.tolist() == [0.04, 0.01]

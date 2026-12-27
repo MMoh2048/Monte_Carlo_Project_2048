@@ -1,7 +1,6 @@
-"""Analyse statistique des parties. À FAIRE (semaine 6)."""
+"""Analyse statistique des parties."""
 
 import numpy as np
-from scipy.stats import norm
 from scipy.stats import mannwhitneyu, norm
 
 
@@ -49,4 +48,13 @@ def compare_scores(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
 
 def holm(p_values: np.ndarray) -> np.ndarray:
     """P-valeurs ajustées par la correction de Holm."""
-    raise NotImplementedError
+    m = len(p_values)
+    order = np.argsort(p_values)   # positions, de la plus petite p-valeur à la plus grande
+    adjusted = np.zeros(m)
+    largest = 0.0                  # plus grande valeur vue jusque-là
+
+    for rank, i in enumerate(order):
+        value = p_values[i] * (m-rank)          # 4, puis 3, puis 2, puis 1 si m = 4
+        largest = max(largest, value)
+        adjusted[i] = min(largest, 1.0)    # une probabilité ne dépasse pas 1
+    return adjusted
