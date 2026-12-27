@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.stats import norm
+from scipy.stats import mannwhitneyu, norm
 
 
 def bootstrap_mean_ci(
@@ -35,8 +36,15 @@ def wilson_ci(successes: int, n: int, level: float = 0.95) -> tuple[float, float
 
 
 def compare_scores(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
-    """Test de Mann-Whitney : renvoie ``(p-valeur, taille d'effet)``."""
-    raise NotImplementedError
+    """Test de Mann-Whitney : renvoie ``(p-valeur, taille d'effet)``.
+
+    La taille d'effet est la part des duels gagnés par ``a`` (0,5 = agents équivalents).
+    """
+    result = mannwhitneyu(a, b, alternative="two-sided")
+
+    # result.statistic = nombre de duels gagnés par a
+    effect = result.statistic / (len(a) * len(b))
+    return float(result.pvalue), float(effect)
 
 
 def holm(p_values: np.ndarray) -> np.ndarray:

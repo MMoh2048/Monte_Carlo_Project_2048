@@ -66,3 +66,29 @@ def test_wilson_higher_level_is_wider():
     low_95, high_95 = stats.wilson_ci(8, 10, level=0.95)
     assert low_95 < low_80
     assert high_95 > high_80
+
+def test_compare_effect_is_the_share_of_won_duels():
+    """9 duels : a gagne 5 fois, plus une égalité qui compte pour un demi."""
+    _, effect = stats.compare_scores(np.array([10, 30, 50]), np.array([10, 20, 40]))
+    assert effect == pytest.approx(5.5 / 9)
+
+
+def test_compare_clearly_different():
+    a = np.arange(100, 150)
+    b = np.arange(0, 50)
+    p_value, effect = stats.compare_scores(a, b)
+    assert p_value < 0.001
+    assert effect == 1
+
+
+def test_compare_identical_scores():
+    p_value, effect = stats.compare_scores(SCORES, SCORES)
+    assert p_value > 0.9
+    assert effect == pytest.approx(0.5)
+
+
+def test_compare_is_symmetric():
+    p_ab, effect_ab = stats.compare_scores(SCORES, SCORES + 3000)
+    p_ba, effect_ba = stats.compare_scores(SCORES + 3000, SCORES)
+    assert p_ab == pytest.approx(p_ba)
+    assert effect_ab == pytest.approx(1 - effect_ba)
