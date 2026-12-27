@@ -54,24 +54,52 @@ def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
     """
     result = np.zeros((SIZE, SIZE), dtype=np.int64)
     reward = 0
+    changed = False
 
     for i in range(SIZE):
-        if action == LEFT:
-            merged, gain = merge_line(board[i, :])
-            result[i, :] = merged
-        elif action == RIGHT:
-            merged, gain = merge_line(board[i, ::-1])
-            result[i, ::-1] = merged
-        elif action == UP:
-            merged, gain = merge_line(board[:,i])
-            result[:,i] = merged
-        else:  
-            merged, gain = merge_line(board[::-1,i])
-            result[::-1,i] = merged
-        reward += gain
+        pos = 0            # prochaine case libre
+        last = 0           # dernière tuile posée
+        can_merge = False  # peut-elle encore fusionner ?
 
-    changed = not np.array_equal(board,result)  # vrai si result est différent de board
-    
+        for j in range(SIZE):
+            # 1. Lire la tuile, en partant du bord vers lequel on pousse
+            if action == LEFT:
+                value = board[i, j]
+            elif action == RIGHT:
+                value = board[i, SIZE - 1 - j]
+            elif action == UP:
+                value = board[j, i]
+            else:
+                value = board[SIZE - 1 - j, i]
+
+            if value == 0:
+                continue
+
+            # 2. Choisir la case d'arrivée
+            if can_merge and last == value:   # fusionner
+                target = pos - 1
+                value = 2 * value
+                reward += value
+                can_merge = False
+                changed = True
+            else:                             # poser
+                target = pos
+                pos += 1
+                last = value
+                can_merge = True
+                if target != j:               # la tuile a bougé
+                    changed = True
+
+            # 3. Écrire dans result, avec les mêmes indices qu'à la lecture
+            if action == LEFT:
+                result[i, target] = value
+            elif action == RIGHT:
+                result[i, SIZE - 1 - target] = value
+            elif action == UP:
+                result[target, i] = value
+            else:
+                result[SIZE - 1 - target, i] = value
+
     return result, reward, changed
 
 
@@ -103,7 +131,7 @@ def legal_actions(board: np.ndarray) -> np.ndarray:
             elif a!=0 and a==b:
                 up=True
                 down=True         # même raisonnement avec up et down
-                
+
     actions = np.empty(4, dtype=np.int64)
     n = 0
     for action, legal in ((LEFT, left), (RIGHT, right), (UP, up), (DOWN, down)):
