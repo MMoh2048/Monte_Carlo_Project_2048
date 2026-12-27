@@ -38,7 +38,7 @@ class UCTChanceAgent(UCTNaiveAgent):
             score = node.gain + self._rollout(node, rng)
             self._backpropagate(node, score)
 
-        return max(root.children, key=lambda child: child.visits).action
+        return self._best_action(root)
     
 
     def _try_action(self, node: Node, rng: np.random.Generator) -> ChanceNode:
