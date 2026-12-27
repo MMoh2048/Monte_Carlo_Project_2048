@@ -3,7 +3,7 @@
 Chaque fonction joue depuis ``board`` jusqu'à la fin de la partie, sans modifier
 ``board``, et renvoie la somme des récompenses obtenues pendant la simulation.
 
-À FAIRE : ``greedy`` et ``corner`` en semaine 4 (E3).
+À FAIRE : ``corner`` en semaine 4 (E3).
 """
 
 import numpy as np
@@ -27,9 +27,38 @@ def uniform(board: np.ndarray, rng: np.random.Generator) -> float:
     return total
 
 
+@njit
+def greedy_action(board: np.ndarray, actions: np.ndarray, rng: np.random.Generator) -> int:
+    """Coup qui rapporte le plus de points tout de suite. Égalité : tirage au sort."""
+    best_reward = -1
+    best_actions = np.empty(4, dtype=np.int64)  # les coups à égalité en tête
+    n_best = 0
+    for action in actions:
+        _, reward, _ = move(board, action)
+        if reward > best_reward:  # nouveau meilleur coup : on repart de zéro
+            best_reward = reward
+            n_best = 0
+        if reward == best_reward:
+            best_actions[n_best] = action
+            n_best += 1
+    return best_actions[rng.integers(0, n_best)]
+
+
+@njit
 def greedy(board: np.ndarray, rng: np.random.Generator, epsilon: float) -> float:
     """Fusion la plus rentable, ou coup légal au hasard avec probabilité ``epsilon``."""
-    raise NotImplementedError
+    total = 0.0
+    actions = legal_actions(board)
+    while len(actions) > 0:
+        if rng.random() < epsilon:
+            action = actions[rng.integers(0, len(actions))]
+        else:
+            action = greedy_action(board, actions, rng)
+        board, reward, _ = move(board, action)
+        total += reward
+        spawn_tile(board, rng)
+        actions = legal_actions(board)
+    return total
 
 
 def corner(board: np.ndarray, rng: np.random.Generator, epsilon: float) -> float:
