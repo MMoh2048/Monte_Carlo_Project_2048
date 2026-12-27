@@ -24,7 +24,8 @@ Sous Linux ou macOS, l'activation devient `source .venv/bin/activate`.
 | Tests | `pytest` | oui |
 | Style | `ruff check .` | oui |
 | Lancer une expérience | `python experiments/run.py experiments/configs/e1_budget.toml` | oui |
-| Régénérer les figures | `python analysis/make_figures.py` | semaine 6 |
+| Régénérer les figures | `python analysis/make_figures.py` | soon |
+| Site web pour observer les agents | | soon |
 
 ## Structure
 
@@ -43,28 +44,18 @@ Sous Linux ou macOS, l'activation devient `source .venv/bin/activate`.
 
 ## Répartition
 
-Remplacez A et B par vos noms.
 
 | Bloc | Responsable | Relecture |
 | --- | --- | --- |
-| Simulateur Numba et tests des règles | A | B |
-| Interface des agents, agent aléatoire, Flat MC | B | A |
-| Flat UCB et politiques de rollout | B | A |
-| UCT naïf, puis UCT avec nœuds de hasard | A | B |
-| Lanceur d'expériences et enregistrement des résultats | B | A |
-| Analyse statistique et figures | A | B |
-| Rapport, README et soutenance | A et B | A et B |
+| Simulateur Numba et tests des règles | Mohammed | Talha |
+| Interface des agents, agent aléatoire, Flat MC | Talha | Mohammed |
+| Flat UCB et politiques de rollout | Talha | Mohammed |
+| UCT naïf, puis UCT avec nœuds de hasard | Mohammed | Talha |
+| Lanceur d'expériences et enregistrement des résultats | Talha | Mohammed |
+| Analyse statistique et figures | Mohammed | Talha |
+| Rapport, README et soutenance | Mohammed et Talha | Mohammed et Talha |
 
-## Méthode de travail
 
-`main` reste toujours fonctionnelle : tout passe par une branche courte et une pull request.
-
-1. Créer une issue par tâche, avec un responsable et un jalon.
-2. Ouvrir une branche depuis `main` : `feat/uct-chance`, `fix/fusion-double`.
-3. Faire des commits petits et explicites, chacun depuis son propre compte.
-4. Ouvrir une pull request qui ferme l'issue (`Closes #12`).
-5. Fusionner quand les tests passent et que l'autre a approuvé.
-6. Poser un tag, par exemple `v1.0-experiences`, sur le code qui produit les résultats finaux.
 
 ## Résultats
 
