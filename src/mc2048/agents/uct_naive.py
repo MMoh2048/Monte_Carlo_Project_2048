@@ -38,7 +38,12 @@ class UCTNaiveAgent(UCBAgent):
             score = node.gain + self._rollout(node, rng)
             self._backpropagate(node, score)
 
-        return max(root.children, key=lambda child: child.visits).action
+        return self._best_action(root)
+
+    def _best_action(self, root: Node) -> int:
+        """Coup le plus visité. En cas d'égalité, la meilleure moyenne décide."""
+        # À visites égales, comparer les totaux revient à comparer les moyennes.
+        return max(root.children, key=lambda child: (child.visits, child.total)).action
 
     
 

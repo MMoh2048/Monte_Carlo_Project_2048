@@ -93,3 +93,16 @@ def test_plays_legal_and_reproducible(n):
     assert agent.select_action(board, np.random.default_rng(0)) in game.legal_actions(board)
     np.testing.assert_array_equal(board, BOARD)
     assert play_game(agent, 7) == play_game(agent, 7)
+
+@pytest.mark.parametrize(
+    ("right_visits", "expected"),
+    [
+        (30, game.RIGHT),  # le plus visité, malgré la moyenne de gauche
+        (20, game.LEFT),  # égalité de visites : la meilleure moyenne
+    ],
+)
+def test_best_action(right_visits, expected):
+    root = Node(BOARD)
+    make_child(root, right_visits, 2000).action = game.RIGHT
+    make_child(root, 20, 3000).action = game.LEFT
+    assert make_agent()._best_action(root) == expected
