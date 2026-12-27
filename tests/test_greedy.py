@@ -5,6 +5,7 @@ import pytest
 
 from mc2048 import game
 from mc2048.agents.flat import FlatMCAgent
+from mc2048.agents.flat_ucb import FlatUCBAgent
 from mc2048.play import play_game
 from mc2048.rollouts import greedy, greedy_action, uniform
 
@@ -50,6 +51,12 @@ def test_epsilon_changes_the_policy():
     assert mean_score(greedy, 1.0) == pytest.approx(random_mean, rel=0.1)
 
 
-def test_flat_mc_uses_greedy():
-    agent = FlatMCAgent(8, rollout="greedy", epsilon=0.1)
+@pytest.mark.parametrize(
+    "agent",
+    [
+        FlatMCAgent(8, rollout="greedy", epsilon=0.1),
+        FlatUCBAgent(8, c=0.3, rollout="greedy", epsilon=0.1),
+    ],
+)
+def test_flat_agents_use_greedy(agent):
     assert play_game(agent, 7) == play_game(agent, 7)
