@@ -45,3 +45,24 @@ def test_bootstrap_higher_level_is_wider():
     low_95, high_95 = stats.bootstrap_mean_ci(SCORES, np.random.default_rng(0), level=0.95)
     assert low_95 < low_80
     assert high_95 > high_80
+
+def test_wilson_known_values():
+    """Valeurs de référence calculées avec scipy (binomtest, méthode de Wilson)."""
+    assert stats.wilson_ci(8, 10) == pytest.approx((0.4902, 0.9433), abs=1e-4)
+    assert stats.wilson_ci(208, 260) == pytest.approx((0.7472, 0.8441), abs=1e-4)
+
+
+def test_wilson_stays_between_0_and_1():
+    low, high = stats.wilson_ci(10, 10)
+    assert 0.7 < low < 0.75
+    assert high == pytest.approx(1)
+    low, high = stats.wilson_ci(0, 10)
+    assert low == pytest.approx(0)
+    assert 0.25 < high < 0.3
+
+
+def test_wilson_higher_level_is_wider():
+    low_80, high_80 = stats.wilson_ci(8, 10, level=0.80)
+    low_95, high_95 = stats.wilson_ci(8, 10, level=0.95)
+    assert low_95 < low_80
+    assert high_95 > high_80

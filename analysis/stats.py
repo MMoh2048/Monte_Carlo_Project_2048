@@ -1,6 +1,7 @@
 """Analyse statistique des parties. À FAIRE (semaine 6)."""
 
 import numpy as np
+from scipy.stats import norm
 
 
 def bootstrap_mean_ci(
@@ -24,7 +25,13 @@ def bootstrap_mean_ci(
 
 def wilson_ci(successes: int, n: int, level: float = 0.95) -> tuple[float, float]:
     """Intervalle de Wilson, pour les taux d'atteinte de 2048 et 4096."""
-    raise NotImplementedError
+    p = successes/n                              # taux observé
+    z = norm.ppf(1 - (1 - level) / 2)     # 1,96 si level = 0,95
+
+    denominator = 1 + z**2 / n
+    center = (p + z**2 / (2 * n)) / denominator
+    margin = z / denominator * np.sqrt(((p*(1-p))/n)+((z**2)/(4*(n**2))))
+    return float(center - margin), float(center + margin)
 
 
 def compare_scores(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
