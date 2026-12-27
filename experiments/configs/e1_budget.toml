@@ -3,6 +3,6 @@ name = "e1_budget"
 agents = ["random", "flat", "flat_ucb", "uct_naive", "uct_chance"]
 n_simulations = [40, 100, 400]  # ajouter 1000 si le temps le permet
 rollouts = ["uniform"]
-# c = [...]  # À FIXER : valeur choisie en E2
+c = [1.0]  # choisi en E2 : pas de différence détectée avec 0,3 et 1,4
 n_games = 260
 first_seed = 100000  # graines distinctes de celles de E2
