@@ -81,12 +81,36 @@ def move(board: np.ndarray, action: int) -> tuple[np.ndarray, int, bool]:
 @njit
 def legal_actions(board: np.ndarray) -> np.ndarray:
     """Actions qui modifient la grille, dans l'ordre croissant."""
-    actions = []
-    for action in ACTIONS:
-        _, _, changed = move(board, action)
-        if changed :
-            actions.append(action)
-    return np.array(actions, dtype=np.int64)
+    left = right = up = down = False
+
+    for i in range(SIZE):
+        for j in range(SIZE - 1):
+            # Deux voisines sur une ligne : a est à gauche de b
+            a, b = board[i, j], board[i, j + 1]
+            if a == 0 and b != 0:
+                left = True
+            elif a!=0 and b ==0 :            # tuile puis vide
+                right= True
+            elif a!=0 and  a==b:            # deux tuiles égales, non vides
+                right=True 
+                left=True
+            # Deux voisines sur une colonne : a est au-dessus de b
+            a, b = board[j,i], board[j+1, i]
+            if a==0 and b!=0 :
+                up= True
+            elif a!=0 and b==0:
+                down = True
+            elif a!=0 and a==b:
+                up=True
+                down=True         # même raisonnement avec up et down
+                
+    actions = np.empty(4, dtype=np.int64)
+    n = 0
+    for action, legal in ((LEFT, left), (RIGHT, right), (UP, up), (DOWN, down)):
+        if legal:
+            actions[n] = action
+            n += 1
+    return actions[:n]
     
 
 @njit
