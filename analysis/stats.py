@@ -7,7 +7,19 @@ def bootstrap_mean_ci(
     scores: np.ndarray, rng: np.random.Generator, level: float = 0.95
 ) -> tuple[float, float]:
     """Intervalle de confiance bootstrap du score moyen."""
-    raise NotImplementedError
+    n = len(scores)
+
+    # 1. Tirer 10 000 fois n numéros de parties, avec remise : une ligne par tirage
+    index = rng.integers(0,n , size=(10_000, n))
+
+    # 2. Moyenne de chaque tirage, donc de chaque ligne
+    means = scores[index].mean(axis=1)
+
+    # 3. Couper la même part de chaque côté (2,5 % si level = 0,95)
+    alpha = 1 - level
+    low, high = np.quantile(means, [alpha / 2, 1 - alpha / 2])
+    return float(low), float(high)
+
 
 
 def wilson_ci(successes: int, n: int, level: float = 0.95) -> tuple[float, float]:
