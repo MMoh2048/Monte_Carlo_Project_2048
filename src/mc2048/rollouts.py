@@ -2,14 +2,12 @@
 
 Chaque fonction joue depuis ``board`` jusqu'à la fin de la partie, sans modifier
 ``board``, et renvoie la somme des récompenses obtenues pendant la simulation.
-
-À FAIRE : ``corner`` en semaine 4 (E3).
 """
 
 import numpy as np
 from numba import njit
 
-from mc2048.game import legal_actions, move, spawn_tile
+from mc2048.game import DOWN, LEFT, RIGHT, UP, legal_actions, move, spawn_tile
 
 
 @njit
@@ -61,9 +59,31 @@ def greedy(board: np.ndarray, rng: np.random.Generator, epsilon: float) -> float
     return total
 
 
+@njit
+def corner_action(actions: np.ndarray) -> int:
+    """Premier coup légal dans l'ordre bas, gauche, droite, haut."""
+    for wanted in (DOWN, LEFT, RIGHT, UP):
+        for action in actions:
+            if action == wanted:
+                return wanted
+    return -1  # jamais atteint : il y a toujours au moins un coup légal
+
+
+@njit
 def corner(board: np.ndarray, rng: np.random.Generator, epsilon: float) -> float:
     """Premier coup légal dans l'ordre bas, gauche, droite, haut, avec la même part d'aléa."""
-    raise NotImplementedError
+    total = 0.0
+    actions = legal_actions(board)
+    while len(actions) > 0:
+        if rng.random() < epsilon:
+            action = actions[rng.integers(0, len(actions))]
+        else:
+            action = corner_action(actions)
+        board, reward, _ = move(board, action)
+        total += reward
+        spawn_tile(board, rng)
+        actions = legal_actions(board)
+    return total
 
 
 ROLLOUTS = {"uniform": uniform, "greedy": greedy, "corner": corner}
