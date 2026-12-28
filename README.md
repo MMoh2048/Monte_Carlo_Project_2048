@@ -27,6 +27,9 @@ Sous Linux ou macOS, l'activation devient `source .venv/bin/activate`.
 | Régénérer les figures | `python analysis/make_figures.py` | soon |
 | Site web pour observer les agents | | soon |
 
+À temps égal (E4), le nombre de simulations dépend de la vitesse de la machine : une même graine
+ne redonne pas exactement la même partie. E1, E2 et E3 sont reproductibles.
+
 ## Structure
 
 ```

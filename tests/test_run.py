@@ -45,9 +45,24 @@ def test_missing_code_is_reported(monkeypatch):
     assert "pas encore codé" in problems["flat"]
 
 
-def test_equal_time_is_refused(tmp_path):
+def test_equal_time(tmp_path):
+    """À temps égal, la durée remplace N ; relancer ne rejoue rien."""
+    config = {key: value for key, value in CONFIG.items() if key != "n_simulations"}
+    config |= {"time_per_move_ms": 1, "agents": ["flat", "flat_ucb"]}
+    path = run.run_experiment(config, tmp_path)
+    rows = run.read_rows(path)
+    assert len(rows) == 4
+    assert list(rows[0]) == run.TIMED_RESULT_FIELDS
+    assert {(row["n_simulations"], row["time_per_move_ms"]) for row in rows} == {("", "1")}
+
+    before = path.read_text(encoding="utf-8")
+    run.run_experiment(config, tmp_path)
+    assert path.read_text(encoding="utf-8") == before
+
+
+def test_two_budgets_are_refused(tmp_path):
     with pytest.raises(SystemExit):
-        run.run_experiment(CONFIG | {"time_per_move_ms": 10}, tmp_path)
+        run.run_experiment(CONFIG | {"agents": ["flat"], "time_per_move_ms": 1}, tmp_path)
 
 
 def test_csv_resume_and_replay(tmp_path):

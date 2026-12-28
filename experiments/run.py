@@ -36,8 +36,11 @@ RESULT_FIELDS = [
     "commit",
 ]
 
+# À temps égal (E4), une colonne de plus. Les CSV de E1 à E3 gardent leur format.
+TIMED_RESULT_FIELDS = [*RESULT_FIELDS, "time_per_move_ms"]
+
 # Les colonnes qui décrivent une partie avant de la jouer.
-GAME_FIELDS = ["seed", "agent", "n_simulations", "rollout", "epsilon", "c"]
+GAME_FIELDS = ["seed", "agent", "n_simulations", "rollout", "epsilon", "c", "time_per_move_ms"]
 
 
 def load_config(path: Path) -> dict:
@@ -55,7 +58,14 @@ def list_settings(config: dict) -> list[dict]:
         # L'agent aléatoire ne simule rien : il n'a aucun paramètre.
         if not issubclass(AGENTS[agent], MonteCarloAgent):
             settings.append(
-                {"agent": agent, "n_simulations": None, "rollout": None, "epsilon": None, "c": None}
+                {
+                    "agent": agent,
+                    "n_simulations": None,
+                    "rollout": None,
+                    "epsilon": None,
+                    "c": None,
+                    "time_per_move_ms": None,
+                }
             )
             continue
 
@@ -75,6 +85,7 @@ def list_settings(config: dict) -> list[dict]:
                             "rollout": rollout,
                             "epsilon": epsilon,
                             "c": c,
+                            "time_per_move_ms": config.get("time_per_move_ms"),
                         }
                     )
     return settings
@@ -86,7 +97,7 @@ def make_agent(setting: dict) -> Agent:
     if not issubclass(agent_class, MonteCarloAgent):
         return agent_class()
 
-    params = {"n_simulations": setting["n_simulations"], "rollout": setting["rollout"]}
+    params = {name: setting[name] for name in ["n_simulations", "rollout", "time_per_move_ms"]}
     if setting["epsilon"] is not None:
         params["epsilon"] = setting["epsilon"]
     if issubclass(agent_class, UCBAgent):
@@ -99,7 +110,12 @@ def find_problem(setting: dict) -> str | None:
     agent_class = AGENTS[setting["agent"]]
     needed = []
     if issubclass(agent_class, MonteCarloAgent):
-        needed = ["n_simulations", "rollout"]
+        if setting["time_per_move_ms"] is None:
+            needed = ["n_simulations", "rollout"]
+        elif setting["n_simulations"] is None:
+            needed = ["rollout"]
+        else:
+            return "n_simulations ou time_per_move_ms, pas les deux"
         if setting["rollout"] != "uniform":
             needed.append("epsilon")
     if issubclass(agent_class, UCBAgent):
@@ -116,9 +132,11 @@ def find_problem(setting: dict) -> str | None:
 
 
 def try_one_move(setting: dict) -> None:
-    """Joue un seul coup, avec une seule simulation si l'agent en fait."""
+    """Joue un seul coup, avec le plus petit budget possible."""
     if setting["n_simulations"] is not None:
         setting = setting | {"n_simulations": 1}  # copie du réglage, avec N = 1
+    if setting["time_per_move_ms"] is not None:
+        setting = setting | {"time_per_move_ms": 1}  # le plus court possible
     board = np.array([[2, 2, 0, 0], [0] * 4, [0] * 4, [0] * 4], dtype=np.int64)
     make_agent(setting).select_action(board, np.random.default_rng(0))
 
@@ -164,7 +182,8 @@ def current_commit() -> str:
 
 def game_key(row: dict) -> tuple:
     """Identifie une partie. Dans un CSV tout est du texte, et ``None`` devient vide."""
-    return tuple("" if row[name] is None else str(row[name]) for name in GAME_FIELDS)
+    # get : time_per_move_ms n'est une colonne que dans le CSV de E4
+    return tuple("" if row.get(name) is None else str(row[name]) for name in GAME_FIELDS)
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -175,11 +194,21 @@ def read_rows(path: Path) -> list[dict]:
 
 
 def game_from_row(row: dict) -> dict:
-    """Retrouve la partie décrite par une ligne du CSV, pour la rejouer avec ``play_one``."""
-    types = {"n_simulations": int, "rollout": str, "epsilon": float, "c": float}
+    """Retrouve la partie décrite par une ligne du CSV, pour la rejouer avec ``play_one``.
+
+    À temps égal, la partie rejouée peut différer : le nombre de simulations dépend de la
+    vitesse de la machine à cet instant.
+    """
+    types = {
+        "n_simulations": int,
+        "rollout": str,
+        "epsilon": float,
+        "c": float,
+        "time_per_move_ms": float,
+    }
     game = {"seed": int(row["seed"]), "agent": row["agent"]}
     for name, to_type in types.items():
-        game[name] = None if row[name] == "" else to_type(row[name])
+        game[name] = to_type(row[name]) if row.get(name) else None
     return game
 
 
@@ -188,9 +217,6 @@ def game_from_row(row: dict) -> dict:
 
 def run_experiment(config: dict, output_dir: Path, workers: int = 1) -> Path:
     """Joue toutes les configurations et renvoie le chemin du CSV produit."""
-    if "time_per_move_ms" in config:
-        raise SystemExit("time_per_move_ms : le temps égal (E4) n'est pas encore géré.")
-
     settings = []
     for setting in list_settings(config):
         problem = find_problem(setting)
@@ -220,7 +246,8 @@ def run_experiment(config: dict, output_dir: Path, workers: int = 1) -> Path:
         open(path, "a", newline="", encoding="utf-8") as f,
         Pool(workers, initializer=warm_up, initargs=(settings,)) as pool,
     ):
-        writer = csv.DictWriter(f, fieldnames=RESULT_FIELDS)
+        fields = TIMED_RESULT_FIELDS if "time_per_move_ms" in config else RESULT_FIELDS
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         if is_new_file:
             writer.writeheader()
         # imap distribue les parties aux processus et rend les résultats dans l'ordre.

@@ -33,7 +33,7 @@ class UCTChanceAgent(UCTNaiveAgent):
         self.high = -math.inf
 
         root = Node(board)
-        for _ in range(self.n_simulations):
+        for _ in self.budget():
             node = self._descend(root, rng)
             score = node.gain + self._rollout(node, rng)
             self._backpropagate(node, score)
