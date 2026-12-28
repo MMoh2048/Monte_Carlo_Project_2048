@@ -3,7 +3,7 @@
 Comparaison, à budget de calcul égal, de plusieurs agents Monte Carlo sur le jeu 2048 :
 aléatoire, Flat MC, Flat UCB, UCT naïf et UCT avec nœuds de hasard.
 
-**État :** les cinq agents sont codés et testés. E1, E2 et E3 sont terminées, E4 est en cours.
+**État :** les cinq agents sont codés et testés. Les expériences E1 à E4 sont terminées.
 
 ## Installation
 
@@ -114,11 +114,26 @@ Le meilleur rollout dépend de l'agent : le coin est le meilleur pour UCT et le 
 
 ### E4. Quel agent est le meilleur, à durée égale ?
 
-En cours : 20 ms par coup, 260 parties par agent.
+20 ms par coup, 260 parties par agent, c = 1. Chaque agent joue avec le rollout choisi d'après E3.
+
+| Agent | Rollout | Score | 2048 atteint | 4096 atteint |
+| --- | --- | --- | --- | --- |
+| Flat MC | uniforme | 38 070 | 87 % | 22 % |
+| Flat UCB | uniforme | 36 954 | 85 % | 20 % |
+| UCT naïf | coin | 25 943 | 55 % | 9 % |
+| UCT avec nœuds de hasard | coin | **40 011** | 83 % | 30 % |
+
+![Scores de E4](report/figures/e4_scores.png)
+
+- Aucune différence n'est détectée entre UCT avec nœuds de hasard et Flat MC (p = 0,81) : à durée
+  égale, l'avantage de l'arbre vu en E1 n'apparaît plus. Une simulation d'UCT coûte plus cher, donc
+  il en fait moins en 20 ms.
+- UCT avec nœuds de hasard bat toujours nettement UCT naïf (p < 0,001).
+- Aucune différence n'est détectée entre Flat UCB et Flat MC (p = 0,81).
 
 ### Limites
 
 - c a été réglé pour UCT avec nœuds de hasard seulement, puis repris pour Flat UCB et UCT naïf.
 - E3 ne teste que Flat MC et UCT avec nœuds de hasard. Pour E4, le rollout de Flat UCB est choisi
   comme celui de Flat MC, et celui d'UCT naïf comme celui de l'autre UCT.
-- Les conclusions de E3 valent pour ε = 0,1.
+- Les conclusions de E3 valent pour ε = 0,1, et celles de E4 pour 20 ms par coup sur une seule machine.
