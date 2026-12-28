@@ -32,7 +32,7 @@ class UCTNaiveAgent(UCBAgent):
         self.high = -math.inf
 
         root = Node(board)
-        for _ in range(self.n_simulations):
+        for _ in self.budget():
             node = self._select(root)
             node = self._expand(node, rng)
             score = node.gain + self._rollout(node, rng)

@@ -45,7 +45,7 @@ class FlatUCBAgent(UCBAgent):
         low = math.inf  # plus petit score vu pendant cette décision
         high = -math.inf  # plus grand score vu
 
-        for _ in range(self.n_simulations):
+        for _ in self.budget():
             i = choose_ucb(counts, totals, low, high, self.c)
             points = simulate(board, actions[i], rng, self.rollout, self.epsilon)
             counts[i] += 1
