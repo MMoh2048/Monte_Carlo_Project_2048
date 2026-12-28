@@ -2,8 +2,14 @@
 name = "e4_temps_egal"
 agents = ["flat", "flat_ucb", "uct_naive", "uct_chance"]
 time_per_move_ms = 20  # remplace n_simulations
-# rollouts = ["..."]  # À FIXER : meilleur rollout de E3 (uniform, greedy ou corner)
-epsilon = 0.1  # ignoré si le rollout est uniform
+epsilon = 0.1  # utilisé par corner seulement
 c = [1.0]  # choisi en E2 : pas de différence détectée avec 0,3 et 1,4
 n_games = 260
 first_seed = 100000
+
+# Rollout de chaque agent, d'après E3 (jouée avec flat et uct_chance seulement).
+[rollout_by_agent]
+flat = "uniform"  # greedy fait un peu mieux à N égal, mais un coup prend 1,7 fois plus de temps
+flat_ucb = "uniform"  # pas testé en E3 : comme flat
+uct_naive = "corner"  # pas testé en E3 : comme uct_chance
+uct_chance = "corner"  # nettement meilleur en E3

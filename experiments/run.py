@@ -73,8 +73,13 @@ def list_settings(config: dict) -> list[dict]:
         if issubclass(AGENTS[agent], UCBAgent):
             c_values = config.get("c", [None])
 
+        # E4 : chaque agent peut avoir son propre rollout.
+        rollouts = config.get("rollouts", [None])
+        if agent in config.get("rollout_by_agent", {}):
+            rollouts = [config["rollout_by_agent"][agent]]
+
         for n_simulations in config.get("n_simulations", [None]):
-            for rollout in config.get("rollouts", [None]):
+            for rollout in rollouts:
                 # Le rollout uniforme n'utilise pas epsilon.
                 epsilon = None if rollout == "uniform" else config.get("epsilon")
                 for c in c_values:
