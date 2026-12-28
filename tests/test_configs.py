@@ -24,6 +24,8 @@ def test_config_refers_to_existing_code(name):
     assert config["name"] == name
     assert set(config["agents"]) <= set(AGENTS)
     assert set(config.get("rollouts", [])) <= set(ROLLOUTS)
+    assert set(config.get("rollout_by_agent", {})) <= set(config["agents"])
+    assert set(config.get("rollout_by_agent", {}).values()) <= set(ROLLOUTS)
 
 
 def test_tuning_seeds_are_reserved():

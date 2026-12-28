@@ -60,6 +60,13 @@ def test_equal_time(tmp_path):
     assert path.read_text(encoding="utf-8") == before
 
 
+def test_rollout_by_agent():
+    """Un agent cité dans rollout_by_agent garde ce seul rollout ; les autres, la liste."""
+    config = CONFIG | {"epsilon": 0.1, "rollout_by_agent": {"flat_ucb": "corner"}}
+    rollouts = {s["agent"]: s["rollout"] for s in run.list_settings(config)}
+    assert rollouts == {"random": None, "flat": "uniform", "flat_ucb": "corner"}
+
+
 def test_two_budgets_are_refused(tmp_path):
     with pytest.raises(SystemExit):
         run.run_experiment(CONFIG | {"agents": ["flat"], "time_per_move_ms": 1}, tmp_path)
