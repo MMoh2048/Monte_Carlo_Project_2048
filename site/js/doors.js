@@ -21,7 +21,9 @@ export class Doors {
     this.run = 0; // numéro du dernier mouvement demandé
   }
 
-  async close() {
+  /** `theme` : « control », ou « steam » pour entrer chez le champion ou en sortir. */
+  async close(theme) {
+    this.element.classList.toggle("steam", theme === "steam");
     this.run += 1;
     this.element.hidden = false;
     this.element.classList.remove("ready");

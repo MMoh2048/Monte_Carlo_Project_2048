@@ -7,6 +7,8 @@ const SLIDE_PART = 0.7; // part de l'animation consacrée au glissement
 
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+const boards = new Set(); // plateaux présents sur la page
+
 export class Board {
   constructor(canvas, skin) {
     this.canvas = canvas;
@@ -14,6 +16,7 @@ export class Board {
     this.frame = null;
     this.sprites = new Map();
     canvas.setAttribute("role", "img");
+    boards.add(this);
 
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
@@ -53,7 +56,7 @@ export class Board {
   }
 
   draw(progress) {
-    if (!this.size || !this.frame) return;
+    if (!this.size || !this.frame || this.emptied) return;
     const { size, skin, frame } = this;
     const gap = size * 0.026;
     const border = size * 0.038;
@@ -117,10 +120,41 @@ export class Board {
     });
   }
 
+  /** Vide le plateau pour de bon et renvoie ses tuiles, avec leur place dans la fenêtre. */
+  takeTiles() {
+    if (!this.size || !this.frame) return [];
+    const { left, top, width } = this.canvas.getBoundingClientRect();
+    if (width === 0) return [];
+    this.draw(1);
+    const { size, sprites, background, frame } = this;
+    const scale = width / size;
+    const gap = size * 0.026;
+    const border = size * 0.038;
+    const side = (size - 2 * border - 3 * gap) / 4;
+    this.emptied = true;
+    cancelAnimationFrame(this.request);
+    const context = this.canvas.getContext("2d");
+    context.clearRect(0, 0, size, size);
+    context.drawImage(background, 0, 0);
+    return frame.cells.flatMap((tile, i) => {
+      if (!tile) return [];
+      const sprite = sprites.get(tile);
+      const x = left + (border + (i % 4) * (side + gap) + side / 2) * scale;
+      const y = top + (border + (i >> 2) * (side + gap) + side / 2) * scale;
+      return [{ sprite, x, y, width: sprite.width * scale, row: i >> 2 }];
+    });
+  }
+
   destroy() {
+    boards.delete(this);
     this.observer.disconnect();
     cancelAnimationFrame(this.request);
   }
+}
+
+/** Les tuiles de tous les plateaux de la page, qui restent vides ensuite. */
+export function takeAllTiles() {
+  return [...boards].flatMap((board) => board.takeTiles());
 }
 
 function newCanvas(size) {

@@ -25,6 +25,11 @@ const TOURNAMENT_ONLY = [
   { key: "flat_ucb_40", name: "Flat UCB, N = 40", short: "Flat UCB", detail: "N = 40" },
 ];
 
+/** Une partie de E2 sans exploration : l'adversaire intermédiaire de l'onglet Jouer. */
+const INTERMEDIATE = [
+  { key: "uct_chance_c0", name: "UCT sans exploration", short: "UCT hasard", detail: "c = 0" },
+];
+
 async function loadJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path} : erreur ${response.status}`);
@@ -60,7 +65,7 @@ export function loadResults() {
 export const lastWatched = { agent: null, seed: null };
 
 export function findAgent(key) {
-  return [...AGENTS, ...TOURNAMENT_ONLY].find((agent) => agent.key === key);
+  return [...AGENTS, ...TOURNAMENT_ONLY, ...INTERMEDIATE].find((agent) => agent.key === key);
 }
 
 export function agentName(key) {

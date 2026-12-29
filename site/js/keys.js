@@ -19,20 +19,27 @@ const KEYS = [
 ];
 const FONT_SIZES = [0, 0.54, 0.5, 0.41, 0.3, 0.25, 0.22]; // selon le nombre de chiffres
 
+// Le socle des touches, dans la salle de contrôle et dans la salle du champion
+const BASES = {
+  control: { frame: "#1b4350", well: "#071519", cell: "#0f2a32", edge: "#1d4552", dot: "#24525f" },
+  steam: { frame: "#7a3f22", well: "#120706", cell: "#2c1512", edge: "#5a2c20", dot: "#6b3626" },
+};
+
 /** `accent` : couleur du cadre, celle de l'agent. */
-export function keys(accent) {
+export function keys(accent, base = "control") {
+  const { frame, well, cell, edge: cellEdge, dot } = BASES[base];
   return {
     margin: 0.16,
 
     drawBackground(context, size, cells, side) {
-      fill(context, "#1b4350", 0, 0, size, size, size * 0.045);
-      fill(context, "#071519", size * 0.012, size * 0.012, size * 0.976, size * 0.976, size * 0.036);
+      fill(context, frame, 0, 0, size, size, size * 0.045);
+      fill(context, well, size * 0.012, size * 0.012, size * 0.976, size * 0.976, size * 0.036);
       stroke(context, accent, size * 0.006);
 
       for (const [x, y] of cells) {
-        fill(context, "#0f2a32", x, y, side, side, side * 0.16);
-        stroke(context, "#1d4552", Math.max(1, size * 0.003));
-        context.fillStyle = "#24525f";
+        fill(context, cell, x, y, side, side, side * 0.16);
+        stroke(context, cellEdge, Math.max(1, size * 0.003));
+        context.fillStyle = dot;
         context.beginPath();
         context.arc(x + side / 2, y + side / 2, side * 0.045, 0, 2 * Math.PI);
         context.fill();
