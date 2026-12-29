@@ -162,20 +162,41 @@ def record_and_check(task: tuple[str, dict, Path]) -> tuple[str, int, float]:
     return player, setting["seed"], time.perf_counter() - begin
 
 
+def pick_examples(games: list[dict], all_scores: list[int]) -> dict[str, int]:
+    """Graines d'une partie médiane, d'une bonne et d'une mauvaise, parmi celles du site.
+
+    Le niveau est jugé sur toutes les parties du CSV : on prend la partie la plus proche du
+    score qui dépasse 50 %, 90 % ou 10 % des autres.
+    """
+    scores = sorted(all_scores)
+    left = list(games)
+    examples = {}
+    for name, level in [("median", 0.5), ("good", 0.9), ("bad", 0.1)]:
+        if left:
+            target = scores[round(level * (len(scores) - 1))]
+            best = min(left, key=lambda game: abs(game["score"] - target))
+            examples[name] = best["seed"]
+            left.remove(best)
+    return examples
+
+
 def write_index(output_dir: Path, results_dir: Path) -> int:
     """Liste les parties enregistrées et, pour les graphiques, tous les scores du CSV."""
     players = {}
     for player, (_, agent, rollout) in PLAYERS.items():
         rows = find_rows(player, results_dir)
         saved = [r for r in rows if (output_dir / "games" / player / f"{r['seed']}.json").exists()]
+        games = [
+            {name: int(r[name]) for name in ["seed", "score", "max_tile", "n_moves"]}
+            for r in saved
+        ]
+        all_scores = [int(r["score"]) for r in rows]
         players[player] = {
             "agent": agent,
             "rollout": rollout or None,
-            "games": [
-                {name: int(r[name]) for name in ["seed", "score", "max_tile", "n_moves"]}
-                for r in saved
-            ],
-            "all_scores": [int(r["score"]) for r in rows],
+            "games": games,
+            "examples": pick_examples(games, all_scores),
+            "all_scores": all_scores,
         }
     text = json.dumps({"format": 1, "players": players}, separators=(",", ":"))
     (output_dir / "index.json").write_text(text, encoding="utf-8")
