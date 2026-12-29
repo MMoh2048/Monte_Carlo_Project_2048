@@ -1,7 +1,8 @@
 /** Onglet Comprendre : ce que l'agent a calculé à un coup, et ce que feraient les autres. */
 
 import { Board } from "./board.js";
-import { COURSES, showCourse } from "./course.js";
+import { hasCourse } from "./course-content.js";
+import { showCourse } from "./course.js";
 import { AGENTS, agentName, formatNumber, loadComparison, loadGame, loadIndex } from "./data.js";
 import { firstAppearances, move, replay } from "./game.js";
 import { BRANCHES, drawTree, methodIcon } from "./tree.js";
@@ -76,7 +77,7 @@ function readAnalysis(source, position, action) {
  * `params` vient de l'adresse : [agent, graine, coup], tous facultatifs, ou [« cours », méthode].
  */
 export async function showUnderstand(container, params) {
-  if (params[0] === "cours" && COURSES.includes(params[1])) return showCourse(container, params[1], address);
+  if (params[0] === "cours" && hasCourse(params[1])) return showCourse(container, params[1], address);
   const index = await loadIndex();
 
   // Partie demandée dans l'adresse, sinon la partie médiane du premier agent
@@ -141,7 +142,7 @@ export async function showUnderstand(container, params) {
       const cell = document.createElement("div"); // le lien ne peut pas être dans le bouton
       cell.className = "card-cell";
       cell.append(button);
-      if (COURSES.includes(card.key)) {
+      if (hasCourse(card.key)) {
         cell.insertAdjacentHTML("beforeend",
           `<a class="card-course" href="#comprendre/cours/${card.key}" title="Plus de détails" aria-label="Cours sur ${card.name}">${BOOK}</a>`);
       }
@@ -159,7 +160,7 @@ export async function showUnderstand(container, params) {
 
     part("title").textContent = `${chosen.name} choisit ${nameOf(action)}`;
     part("detail").textContent = chosen.detail;
-    if (COURSES.includes(chosen.key)) {
+    if (hasCourse(chosen.key)) {
       part("detail").insertAdjacentHTML("beforeend", ` <a href="#comprendre/cours/${chosen.key}">Lire le cours</a>`);
     }
     part("tree").innerHTML = drawTree(visits ?? [0, 1, 2, 3].map((a) => (a === action ? 3 : 0)), action);
