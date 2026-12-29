@@ -331,6 +331,23 @@ body:not(.park) #grass { display: none; }
   color: var(--active-ink);
   box-shadow: 5px 10px 16px rgba(8, 34, 12, .45), inset 0 0 0 3px #c98a35;
 }
+.card-cell { position: relative; display: flex; }
+.card-cell .card { flex: 1; }
+.card-course {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--active);
+  color: var(--active-ink);
+}
+.card[aria-pressed="true"] + .card-course { background: var(--panel); color: var(--ink); }
+.leaf-panel a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
 .card strong { font-size: 20px; line-height: 1.15; font-weight: 800; }
 .method-icon .limbs { fill: none; stroke: var(--limbs); stroke-width: 2.6; stroke-linecap: round; }
 .method-icon .leaves { fill: var(--leaves); }
@@ -340,6 +357,75 @@ body:not(.park) #grass { display: none; }
   .leaf-panel { padding: 20px 14px; }
   .directions div { font-size: 13px; }
   .directions strong { font-size: 16px; }
+}
+
+/* ---------- Cours ---------- */
+
+.course { width: 100%; max-width: 1040px; margin: 0 auto; padding: 28px 24px 56px; }
+.course-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 16px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.course article { padding: 32px clamp(16px, 5vw, 56px) 36px; font-size: 18px; line-height: 1.5; }
+.course header { display: flex; align-items: center; gap: 20px; }
+.course header .lead { min-height: 0; margin-top: 4px; font-size: 20px; }
+.course .method-icon { --limbs: #6a4324; --leaves: #4b8a36; --buds: #c9660f; flex: none; width: 96px; height: 96px; }
+.course h1 { font-size: 42px; }
+.course h2 { margin: 28px 0 0; font-size: 25px; line-height: 1.2; font-weight: 800; }
+.course p, .course ul, .course ol { max-width: 74ch; margin: 8px 0 0; }
+.course ul, .course ol { padding-left: 24px; }
+.course li + li { margin-top: 6px; }
+.course var { font-style: italic; }
+.course .formula { margin: 12px 0 0; font-size: 22px; font-weight: 600; }
+.course pre {
+  margin: 8px 0 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #1d3a1f;
+  color: #e4efcf;
+  font: 15px/1.55 Consolas, Menlo, monospace;
+}
+.course code { font: inherit; }
+.course-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 12px 32px; align-items: start; }
+.course-example { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px 32px; align-items: center; margin-top: 14px; }
+.course-example .board-frame { border-radius: 12px; box-shadow: 4px 9px 16px rgba(8, 34, 12, .4); }
+.course-next { margin-top: 20px !important; }
+
+.demo-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 56px; align-items: center; gap: 10px; padding: 1px 8px; border-radius: 8px; }
+.demo-row svg { display: block; width: 100%; }
+.demo-row output { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.demo-row.best { background: #f6c766; }
+.demo .axis { stroke: #8fae72; stroke-width: 1.5; }
+.demo .dots { fill: #4b8a36; fill-opacity: .6; }
+.demo .mean { stroke: #1d3a1f; stroke-width: 4; stroke-linecap: round; }
+.demo .best .dots { fill: #b3560a; }
+.demo .demo-scale { display: flex; justify-content: space-between; max-width: none; margin: 2px 74px 0 84px; font-size: 14px; }
+.demo-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.demo .demo-text { min-height: 3em; font-size: 16px; }
+
+.course-scores { display: grid; gap: 6px; max-width: 640px; margin-top: 12px; }
+.course-scores div { display: grid; grid-template-columns: 76px 1fr; align-items: center; column-gap: 12px; position: relative; }
+.course-scores i { height: 24px; border-radius: 0 4px 4px 0; background: #6aa544; }
+.course-scores strong { grid-area: 1 / 2; padding-left: 10px; font-variant-numeric: tabular-nums; }
+.course-scores i { grid-area: 1 / 2; }
+
+@media (max-width: 760px) {
+  .course { padding: 16px 12px 40px; }
+  .course header { align-items: flex-start; gap: 12px; }
+  .course .method-icon { width: 60px; height: 60px; }
+  .course h1 { font-size: 32px; }
+  .course-example { grid-template-columns: minmax(0, 1fr); }
+  .course-example .board-frame { max-width: 300px; }
 }
 
 /* ---------- Arène ---------- */

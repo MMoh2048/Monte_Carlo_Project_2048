@@ -1,6 +1,7 @@
 /** Onglet Comprendre : ce que l'agent a calculé à un coup, et ce que feraient les autres. */
 
 import { Board } from "./board.js";
+import { COURSES, showCourse } from "./course.js";
 import { AGENTS, agentName, formatNumber, loadComparison, loadGame, loadIndex } from "./data.js";
 import { firstAppearances, move, replay } from "./game.js";
 import { BRANCHES, drawTree, methodIcon } from "./tree.js";
@@ -58,6 +59,12 @@ const TEMPLATE = `
     <div class="cards" role="group" aria-label="Choisir la méthode à comprendre" data-id="cards"></div>
   </div>`;
 
+const BOOK = `
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.5 4.6 6.4 4.2 3 4.5V18c3.4-.3 6.5.1 9 2 2.5-1.9 5.6-2.3 9-2V4.5c-3.4-.3-6.5.1-9 2zM12 6.5V20"/></svg>`;
+
+let address = "#comprendre"; // la dernière analyse affichée, pour y revenir depuis un cours
+
 /** Lit l'analyse d'un coup : le coup choisi, puis simulations et points par action. */
 function readAnalysis(source, position, action) {
   const slice = (values) => values?.slice(4 * position, 4 * position + 4);
@@ -66,9 +73,10 @@ function readAnalysis(source, position, action) {
 
 /**
  * Affiche l'onglet dans `container` et renvoie une fonction qui l'arrête.
- * `params` vient de l'adresse : [agent, graine, coup], tous facultatifs.
+ * `params` vient de l'adresse : [agent, graine, coup], tous facultatifs, ou [« cours », méthode].
  */
 export async function showUnderstand(container, params) {
+  if (params[0] === "cours" && COURSES.includes(params[1])) return showCourse(container, params[1], address);
   const index = await loadIndex();
 
   // Partie demandée dans l'adresse, sinon la partie médiane du premier agent
@@ -130,7 +138,14 @@ export async function showUnderstand(container, params) {
         showAnalysis();
       });
       card.button = button;
-      return button;
+      const cell = document.createElement("div"); // le lien ne peut pas être dans le bouton
+      cell.className = "card-cell";
+      cell.append(button);
+      if (COURSES.includes(card.key)) {
+        cell.insertAdjacentHTML("beforeend",
+          `<a class="card-course" href="#comprendre/cours/${card.key}" title="Plus de détails" aria-label="Cours sur ${card.name}">${BOOK}</a>`);
+      }
+      return cell;
     }),
   );
 
@@ -144,6 +159,9 @@ export async function showUnderstand(container, params) {
 
     part("title").textContent = `${chosen.name} choisit ${nameOf(action)}`;
     part("detail").textContent = chosen.detail;
+    if (COURSES.includes(chosen.key)) {
+      part("detail").insertAdjacentHTML("beforeend", ` <a href="#comprendre/cours/${chosen.key}">Lire le cours</a>`);
+    }
     part("tree").innerHTML = drawTree(visits ?? [0, 1, 2, 3].map((a) => (a === action ? 3 : 0)), action);
     part("directions").innerHTML = BRANCHES.map(({ action: a, name }) => {
       let lines = ["impossible", ""];
@@ -173,9 +191,10 @@ export async function showUnderstand(container, params) {
     part("story").innerHTML =
       `Partie jouée par <strong>${agentName(agent)}</strong>, coup ${formatNumber(position + 1)} sur ${formatNumber(last + 1)}. ` +
       `Il a joué <strong>${played}</strong>.`;
-    const address = `${agent}/${seed}/${position}`;
-    part("watch").href = `#observer/${address}`;
-    history.replaceState(null, "", `#comprendre/${address}`); // le lien partagé ouvre le même coup
+    const place = `${agent}/${seed}/${position}`;
+    address = `#comprendre/${place}`;
+    part("watch").href = `#observer/${place}`;
+    history.replaceState(null, "", address); // le lien partagé ouvre le même coup
     showAnalysis();
   }
 
