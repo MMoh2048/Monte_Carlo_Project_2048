@@ -68,3 +68,19 @@ def test_wrong_score_is_refused(tmp_path):
     with pytest.raises(ValueError, match="dans le CSV"):
         record.record_and_check(("random", row, path))
     assert not path.exists()
+
+
+def test_champion_rows_are_the_best_games():
+    results = Path(__file__).parents[1] / "results"
+    scores = [int(row["score"]) for row in record.find_champion_rows(results)]
+    assert len(scores) == record.N_CHAMPION_GAMES
+    assert scores == sorted(scores, reverse=True)
+    best = max(int(row["score"]) for row in record.find_rows("uct_chance_corner", results))
+    assert scores[0] >= best
+
+
+def test_intermediate_opponent_does_not_explore():
+    results = Path(__file__).parents[1] / "results"
+    rows = record.find_rows("uct_chance_c0", results)
+    assert len(rows) == 100
+    assert all(float(row["c"]) == 0 for row in rows)

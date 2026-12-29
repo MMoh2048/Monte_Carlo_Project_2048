@@ -46,7 +46,13 @@ TOURNAMENT_PLAYERS = {
     "uct_chance_40": ("e1_budget", "uct_chance", "uniform", "40"),
     "uct_chance_100": ("e1_budget", "uct_chance", "uniform", "100"),
 }
-ALL_PLAYERS = PLAYERS | TOURNAMENT_PLAYERS
+# L'adversaire intermédiaire de l'onglet Jouer : E2 avec c = 0, donc sans exploration.
+OPPONENTS = {"uct_chance_c0": ("e2_exploration", "uct_chance", "uniform", "400")}
+ALL_PLAYERS = PLAYERS | TOURNAMENT_PLAYERS | OPPONENTS
+
+# Le mode champion : les meilleures parties de E1 et E3, rangées à part.
+CHAMPION = "champion"
+N_CHAMPION_GAMES = 3
 
 
 # --- 1. Observer un agent sans changer ses décisions ---
@@ -151,8 +157,16 @@ def find_rows(player: str, results_dir: Path) -> list[dict]:
         if row["agent"] == agent
         and row["rollout"] == rollout
         and row["n_simulations"] == n_simulations
+        and (player not in OPPONENTS or float(row["c"]) == 0)
     ]
     return sorted(rows, key=lambda row: int(row["seed"]))
+
+
+def find_champion_rows(results_dir: Path) -> list[dict]:
+    """Les meilleures parties de tous les réglages de E1 et E3, de la meilleure à la moins bonne."""
+    players = PLAYERS | TOURNAMENT_PLAYERS
+    rows = [row for player in players for row in find_rows(player, results_dir)]
+    return sorted(rows, key=lambda row: -int(row["score"]))[:N_CHAMPION_GAMES]
 
 
 def record_and_check(task: tuple[str, dict, Path]) -> tuple[str, int, float]:
@@ -167,7 +181,7 @@ def record_and_check(task: tuple[str, dict, Path]) -> tuple[str, int, float]:
                 f"{player}, graine {row['seed']} : {name} = {game[name]}, "
                 f"mais {row[name]} dans le CSV"
             )
-    if player in TOURNAMENT_PLAYERS:  # le tournoi ne montre pas l'analyse : fichier plus léger
+    if player not in PLAYERS:  # l'analyse de ces parties n'est pas montrée : fichier plus léger
         game.pop("visits")
         game.pop("points")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -213,7 +227,9 @@ def write_index(output_dir: Path, results_dir: Path) -> int:
             "examples": pick_examples(games, all_scores),
             "all_scores": all_scores,
         }
-    text = json.dumps({"format": 1, "players": players}, separators=(",", ":"))
+    champion = [int(row["seed"]) for row in find_champion_rows(results_dir)]
+    index = {"format": 1, "players": players, "champion": champion}
+    text = json.dumps(index, separators=(",", ":"))
     (output_dir / "index.json").write_text(text, encoding="utf-8")
     return sum(len(p["games"]) for p in players.values())
 
@@ -233,6 +249,11 @@ def main() -> None:
         for i in range(args.n_games)
         for player in ALL_PLAYERS
         for row in rows[player][i : i + 1]  # vide s'il n'y a plus de partie
+    ]
+    rows[CHAMPION] = find_champion_rows(args.results_dir)
+    tasks += [
+        (CHAMPION, row, args.output_dir / "games" / CHAMPION / f"{row['seed']}.json")
+        for row in rows[CHAMPION]
     ]
     to_play = [task for task in tasks if not task[2].exists()]
     print(f"{len(to_play)} parties à enregistrer, {len(tasks) - len(to_play)} déjà faites")

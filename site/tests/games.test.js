@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { AGENTS } from "../js/data.js";
-import { DOWN, LEFT, move, replay } from "../js/game.js";
+import { DOWN, isOver, LEFT, move, replay, spawnTile } from "../js/game.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url)));
 const { players } = read("index.json");
@@ -19,7 +19,7 @@ for (const [agent, { games }] of Object.entries(players)) {
       assert.equal(last.score, score, `graine ${seed}`);
       assert.equal(2 ** Math.max(...last.cells), max_tile);
       assert.equal(frames.length - 1, n_moves);
-      assert.ok([0, 1, 2, 3].every((action) => !move(last.cells, action).changed), "partie non finie");
+      assert.ok(isOver(last.cells), "partie non finie");
       if (game.visits) assert.equal(game.visits.length, 4 * n_moves);
     }
   });
@@ -48,5 +48,27 @@ test("les cinq méthodes choisissent un coup possible sur chaque grille", () => 
         [...actions].forEach((action, i) => assert.ok(move(frames[i].cells, Number(action)).changed));
       }
     }
+  }
+});
+
+test("une nouvelle tuile va dans une case vide, et vaut 4 une fois sur dix", () => {
+  const board = [1, 0, 2, 3, ...Array(11).fill(4), 0];
+  let fours = 0;
+  for (let i = 0; i < 10000; i++) {
+    const { cells, spawned } = spawnTile(board);
+    assert.ok(spawned === 1 || spawned === 15);
+    fours += cells[spawned] === 2;
+  }
+  assert.ok(fours > 850 && fours < 1150);
+});
+
+test("le champion joue trois parties de plus de 100 000 points", () => {
+  const { champion } = read("index.json");
+  assert.equal(new Set(champion).size, 3);
+  for (const seed of champion) {
+    const game = read(`games/champion/${seed}.json`);
+    const { cells, score } = replay(game).at(-1);
+    assert.ok(score > 100000 && score === game.score);
+    assert.ok(isOver(cells));
   }
 });

@@ -57,6 +57,20 @@ export function move(board, action) {
   return { cells, slides, reward, changed };
 }
 
+/** Vrai si aucun coup n'est possible. */
+export function isOver(cells) {
+  return [LEFT, RIGHT, UP, DOWN].every((action) => !move(cells, action).changed);
+}
+
+/** Ajoute une tuile au hasard, comme dans game.py : un 2, ou un 4 une fois sur dix. */
+export function spawnTile(board, random = Math.random) {
+  const cells = [...board];
+  const empty = cells.flatMap((tile, i) => (tile ? [] : [i]));
+  const spawned = empty[Math.floor(random() * empty.length)];
+  cells[spawned] = random() < 0.9 ? 1 : 2;
+  return { cells, spawned };
+}
+
 /**
  * Reconstruit toute une partie. L'image i est la grille après i coups :
  * { cells, score, slides, spawned }. La première n'a ni déplacement ni tuile apparue.

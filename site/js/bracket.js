@@ -6,7 +6,7 @@ import { addSpeedButtons, AGENT_COLORS, arenaHeader, markSpeed, setAddress } fro
 import { agentName, findAgent, formatNumber, loadGame, loadIndex } from "./data.js";
 import { replay } from "./game.js";
 import { keys } from "./keys.js";
-import { drawTournament, matchLength, matchState, ROUNDS } from "./tournament.js";
+import { drawTournament, isCompetitor, matchLength, matchState, ROUNDS } from "./tournament.js";
 
 const SPEEDS = [[6, "×1"], [18, "×3"], [48, "×8"], [120, "×20"]]; // coups par seconde
 const TREE_WIDTH = 1360;
@@ -322,7 +322,7 @@ export async function showBracket(container, params) {
   function showRanking() {
     const champion = rounds[FINAL][0].winner;
     const ranking = Object.entries(players)
-      .filter(([agent]) => agent !== "random")
+      .filter(([agent]) => isCompetitor(agent))
       .map(([agent, { all_scores: scores }]) => ({ agent, count: scores.length, mean: scores.reduce((a, b) => a + b) / scores.length }))
       .sort((a, b) => b.mean - a.mean);
     const place = ranking.findIndex(({ agent }) => agent === champion) + 1;

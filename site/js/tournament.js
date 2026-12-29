@@ -60,11 +60,14 @@ function playMatch(players, agents, seeds, bestOf) {
   return { agents, games, points, bestOf, winner: agents[points[0] >= points[1] ? 0 : 1] };
 }
 
-/** Tire au sort et joue tout un tournoi : une liste de matchs par tour. L'aléatoire ne participe pas. */
+/** Les 16 agents du tournoi : ni l'aléatoire, ni l'adversaire sans exploration de l'onglet Jouer. */
+export const isCompetitor = (key) => key !== "random" && key !== "uct_chance_c0";
+
+/** Tire au sort et joue tout un tournoi : une liste de matchs par tour. */
 export function drawTournament(players, number) {
   const random = randomFrom(number);
   let seeds = shuffle(Object.values(players)[0].games.map(({ seed }) => seed), random);
-  let remaining = shuffle(Object.keys(players).filter((key) => key !== "random"), random);
+  let remaining = shuffle(Object.keys(players).filter(isCompetitor), random);
   return ROUNDS.map(({ bestOf }) => {
     const matches = [];
     for (let i = 0; i < remaining.length; i += 2) {
