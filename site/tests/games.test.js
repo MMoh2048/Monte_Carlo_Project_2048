@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { AGENTS } from "../js/data.js";
 import { DOWN, LEFT, move, replay } from "../js/game.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url)));
@@ -37,8 +38,8 @@ test("un coup qui ne change rien est signalé", () => {
 });
 
 test("les cinq méthodes choisissent un coup possible sur chaque grille", () => {
-  for (const [agent, { examples }] of Object.entries(players)) {
-    for (const seed of Object.values(examples)) {
+  for (const { key: agent } of AGENTS) {
+    for (const seed of Object.values(players[agent].examples)) {
       const frames = replay(read(`games/${agent}/${seed}.json`));
       const comparison = read(`compare/${agent}/${seed}.json`);
       assert.equal(Object.keys(comparison).length, 5);

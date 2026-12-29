@@ -1,7 +1,11 @@
 /** Point d'entrée : la barre d'onglets et le passage d'un onglet à l'autre. */
 
+import { showArena } from "./arena.js";
+import { reducedMotion } from "./board.js";
+import { Doors } from "./doors.js";
 import { Grass } from "./grass.js";
 import { showObserver } from "./observer.js";
+import { showResults } from "./results.js";
 import { showUnderstand } from "./understand.js";
 
 // `show` manque tant que l'onglet n'est pas codé.
@@ -10,11 +14,11 @@ const TABS = [
     icon: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6" },
   { key: "comprendre", name: "Comprendre", world: "park", show: showUnderstand,
     icon: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21" },
-  { key: "arene", name: "Arène", world: "control-room",
+  { key: "arene", name: "Arène", world: "control-room", show: showArena,
     icon: "M2 7h8v10H2zM14 7h8v10h-8zM12 3v3M12 18v3" },
   { key: "jouer", name: "Jouer", world: "control-room",
     icon: "M7 7h10a5 5 0 0 1 5 5.5c0 3-1 5.5-3 5.5-1.8 0-2.5-3-4-3H9c-1.5 0-2.2 3-4 3-2 0-3-2.5-3-5.5A5 5 0 0 1 7 7M7 10v3M5.5 11.5h3M16 11.5h.01" },
-  { key: "resultats", name: "Résultats", world: "control-room",
+  { key: "resultats", name: "Résultats", world: "control-room", show: showResults,
     icon: "M6 3h12M7.5 3v15.5a2.5 2.5 0 0 0 2.5 2.5h4a2.5 2.5 0 0 0 2.5-2.5V3M7.5 11h9M13.5 7.5h3M13.5 15h3" },
   { key: "faq", name: "FAQ", world: "park",
     icon: "M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-1 .6-1.5 1.1-1.5 2.1M12 17.2h.01" },
@@ -23,6 +27,7 @@ const TABS = [
 const view = document.getElementById("view");
 const nav = document.getElementById("tabs");
 const grass = new Grass(document.getElementById("grass"));
+const doors = new Doors();
 
 nav.innerHTML = TABS.map(
   ({ key, name, icon }) => `
@@ -46,6 +51,7 @@ function showNotice(title, text) {
 
 let close = null; // arrête l'onglet affiché
 let visit = 0;
+let shown = null; // onglet affiché
 
 /** L'adresse a la forme #onglet/paramètre/paramètre. */
 async function showTab() {
@@ -53,11 +59,17 @@ async function showTab() {
   const tab = TABS.find((candidate) => candidate.key === key) ?? TABS[0];
   const current = ++visit;
 
+  if (shown && shown.world !== tab.world && !reducedMotion.matches) {
+    await doors.close();
+    if (current !== visit) return; // on a encore changé d'onglet : la visite suivante prend le relais
+  }
   close?.();
   close = null;
   const container = document.createElement("div"); // un conteneur neuf par visite
   container.className = "tab";
   view.replaceChildren(container);
+  if (shown !== tab) scrollTo(0, 0);
+  shown = tab;
   document.title = `${tab.name}, 2048 Monte Carlo`;
   document.body.className = tab.world;
   nav.querySelectorAll("a").forEach((link) => {
@@ -69,6 +81,7 @@ async function showTab() {
 
   if (!tab.show) {
     showNotice(tab.name, "Bientôt : cet onglet est en construction.");
+    doors.open();
     return;
   }
   try {
@@ -81,6 +94,7 @@ async function showTab() {
       showNotice("Les parties n'ont pas pu être chargées", "Vérifie que site/data/index.json existe, puis recharge la page.");
     }
   }
+  if (current === visit) doors.open();
 }
 
 addEventListener("hashchange", showTab);

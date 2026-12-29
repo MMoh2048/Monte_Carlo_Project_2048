@@ -1,7 +1,7 @@
 /** Onglet Observer : regarder un agent jouer une partie enregistrée. */
 
 import { Board } from "./board.js";
-import { AGENTS, formatNumber, listExamples, loadGame, loadIndex } from "./data.js";
+import { AGENTS, formatNumber, lastWatched, listExamples, loadGame, loadIndex } from "./data.js";
 import { firstAppearances, replay } from "./game.js";
 import { Player } from "./player.js";
 import { wood } from "./wood.js";
@@ -121,6 +121,7 @@ export async function showObserver(container, params) {
     part("sentence").textContent = sentence(agentSelect.value);
     const game = await loadGame(agentSelect.value, gameSelect.value);
     if (current !== request || stopped) return; // une autre partie a été choisie entre-temps
+    Object.assign(lastWatched, { agent: agentSelect.value, seed: game.seed });
     const frames = replay(game);
     const first = firstAppearances(frames);
     let position = start;
