@@ -26,7 +26,10 @@ Sous Linux ou macOS, l'activation devient `source .venv/bin/activate`.
 | Lancer une expérience | `python experiments/run.py experiments/configs/e1_budget.toml` | oui |
 | Régénérer les figures | `python analysis/make_figures.py` | oui |
 | Régénérer les tests statistiques | `python analysis/run_tests.py` | oui |
-| Site web pour observer les agents | | soon |
+| Ouvrir le site web (http://localhost:8048) | `python site/serve.py` | oui |
+| Enregistrer les parties du site | `python experiments/record.py --n-games 20 --workers 4` | oui |
+| Comparer les méthodes pour le site | `python experiments/compare.py --workers 4` | oui |
+| Mettre à jour les résultats du site | `python analysis/export_site.py` | oui |
 
 À temps égal (E4), le nombre de simulations dépend de la vitesse de la machine : une même graine
 ne redonne pas exactement la même partie. E1, E2 et E3 sont reproductibles.
@@ -38,9 +41,10 @@ ne redonne pas exactement la même partie. E1, E2 et E3 sont reproductibles.
 │   ├── game.py            règles et simulateur Numba
 │   ├── rollouts.py        politiques de simulation
 │   └── agents/            random, flat, flat_ucb, uct_naive, uct_chance
-├── experiments/           lanceur et configurations E1 à E4
+├── experiments/           lanceur, configurations E1 à E4 et parties du site
 ├── results/               CSV des parties (versionnés)
 ├── analysis/              statistiques et figures
+├── site/                  site web pour observer les agents
 ├── tests/
 ├── report/                figures et tests statistiques
 └── .github/               tests automatiques, modèles d'issue et de pull request

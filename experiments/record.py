@@ -23,18 +23,30 @@ from mc2048.game import is_terminal, move, new_game, spawn_tile
 
 ROOT = Path(__file__).parents[1]
 
-# Les 8 participants du site : nom du dossier, puis CSV, agent et rollout. N = 400 pour tous.
+# Les 8 participants du site : nom du dossier, puis CSV, agent, rollout et N.
 PLAYERS = {
-    "random": ("e1_budget", "random", ""),
-    "flat": ("e1_budget", "flat", "uniform"),
-    "flat_ucb": ("e1_budget", "flat_ucb", "uniform"),
-    "uct_naive": ("e1_budget", "uct_naive", "uniform"),
-    "uct_chance": ("e1_budget", "uct_chance", "uniform"),
-    "flat_greedy": ("e3_rollout", "flat", "greedy"),
-    "uct_chance_greedy": ("e3_rollout", "uct_chance", "greedy"),
-    "uct_chance_corner": ("e3_rollout", "uct_chance", "corner"),
+    "random": ("e1_budget", "random", "", ""),
+    "flat": ("e1_budget", "flat", "uniform", "400"),
+    "flat_ucb": ("e1_budget", "flat_ucb", "uniform", "400"),
+    "uct_naive": ("e1_budget", "uct_naive", "uniform", "400"),
+    "uct_chance": ("e1_budget", "uct_chance", "uniform", "400"),
+    "flat_greedy": ("e3_rollout", "flat", "greedy", "400"),
+    "uct_chance_greedy": ("e3_rollout", "uct_chance", "greedy", "400"),
+    "uct_chance_corner": ("e3_rollout", "uct_chance", "corner", "400"),
 }
-N_SIMULATIONS = "400"
+# Les autres réglages de E1 et E3 : ils complètent les 16 participants du tournoi.
+TOURNAMENT_PLAYERS = {
+    "flat_corner": ("e3_rollout", "flat", "corner", "400"),
+    "flat_40": ("e1_budget", "flat", "uniform", "40"),
+    "flat_100": ("e1_budget", "flat", "uniform", "100"),
+    "flat_ucb_40": ("e1_budget", "flat_ucb", "uniform", "40"),
+    "flat_ucb_100": ("e1_budget", "flat_ucb", "uniform", "100"),
+    "uct_naive_40": ("e1_budget", "uct_naive", "uniform", "40"),
+    "uct_naive_100": ("e1_budget", "uct_naive", "uniform", "100"),
+    "uct_chance_40": ("e1_budget", "uct_chance", "uniform", "40"),
+    "uct_chance_100": ("e1_budget", "uct_chance", "uniform", "100"),
+}
+ALL_PLAYERS = PLAYERS | TOURNAMENT_PLAYERS
 
 
 # --- 1. Observer un agent sans changer ses décisions ---
@@ -132,13 +144,13 @@ def record_game(agent: Agent, seed: int) -> dict:
 
 def find_rows(player: str, results_dir: Path) -> list[dict]:
     """Lignes du CSV d'un participant, dans l'ordre des graines."""
-    name, agent, rollout = PLAYERS[player]
+    name, agent, rollout, n_simulations = ALL_PLAYERS[player]
     rows = [
         row
         for row in read_rows(results_dir / f"{name}.csv")
         if row["agent"] == agent
         and row["rollout"] == rollout
-        and row["n_simulations"] in ("", N_SIMULATIONS)
+        and row["n_simulations"] == n_simulations
     ]
     return sorted(rows, key=lambda row: int(row["seed"]))
 
@@ -155,6 +167,9 @@ def record_and_check(task: tuple[str, dict, Path]) -> tuple[str, int, float]:
                 f"{player}, graine {row['seed']} : {name} = {game[name]}, "
                 f"mais {row[name]} dans le CSV"
             )
+    if player in TOURNAMENT_PLAYERS:  # le tournoi ne montre pas l'analyse : fichier plus léger
+        game.pop("visits")
+        game.pop("points")
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")  # une partie interrompue ne laisse pas de demi-fichier
     temporary.write_text(json.dumps(game, separators=(",", ":")), encoding="utf-8")
@@ -183,7 +198,7 @@ def pick_examples(games: list[dict], all_scores: list[int]) -> dict[str, int]:
 def write_index(output_dir: Path, results_dir: Path) -> int:
     """Liste les parties enregistrées et, pour les graphiques, tous les scores du CSV."""
     players = {}
-    for player, (_, agent, rollout) in PLAYERS.items():
+    for player, (_, agent, rollout, _) in ALL_PLAYERS.items():
         rows = find_rows(player, results_dir)
         saved = [r for r in rows if (output_dir / "games" / player / f"{r['seed']}.json").exists()]
         games = [
@@ -212,11 +227,11 @@ def main() -> None:
     args = parser.parse_args()
 
     # Graine par graine : si on s'arrête en route, tous les participants ont autant de parties.
-    rows = {player: find_rows(player, args.results_dir)[: args.n_games] for player in PLAYERS}
+    rows = {player: find_rows(player, args.results_dir)[: args.n_games] for player in ALL_PLAYERS}
     tasks = [
         (player, row, args.output_dir / "games" / player / f"{row['seed']}.json")
         for i in range(args.n_games)
-        for player in PLAYERS
+        for player in ALL_PLAYERS
         for row in rows[player][i : i + 1]  # vide s'il n'y a plus de partie
     ]
     to_play = [task for task in tasks if not task[2].exists()]
