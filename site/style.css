@@ -725,6 +725,76 @@ body:not(.park) #grass { display: none; }
   .guess-text h2 { font-size: 24px; }
 }
 
+/* ---------- FAQ ---------- */
+
+.faq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 24px 60px;
+}
+.faq .panel { flex: 0 1 340px; min-width: 0; }
+.faq h1 { font-size: 36px; }
+.faq nav { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.faq nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--button);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.faq nav a[aria-current] { background: var(--active); color: var(--active-ink); }
+.questions { flex: 999 1 480px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.questions details {
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 5px 10px 16px rgba(8, 34, 12, .42), inset 0 0 0 3px var(--panel-edge);
+}
+.questions details[open] {
+  padding-bottom: 22px;
+  background: var(--active);
+  box-shadow: 5px 10px 16px rgba(8, 34, 12, .42), inset 0 0 0 3px #c98a35;
+  color: var(--active-ink);
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 64px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary:focus-visible, .questions p a:focus-visible { outline: 3px solid #ffd24a; outline-offset: 2px; }
+.questions h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 800; }
+.questions svg { flex: none; transition: transform .2s; }
+.questions [open] svg { transform: rotate(180deg); }
+.questions p { max-width: 68ch; margin: 0; padding: 0 22px; font-size: 18px; line-height: 1.5; }
+.questions p + p { margin-top: 10px; }
+.questions p a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .faq { padding: 20px 16px 40px; }
+  .faq .panel { flex-basis: 100%; }
+  .faq h1 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .questions svg { transition: none; }
+}
+
 /* ---------- La salle du champion ---------- */
 
 #steam { position: absolute; inset: 0; width: 100%; height: 100%; }
