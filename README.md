@@ -1,5 +1,7 @@
 # Agents Monte Carlo pour 2048
 
+**Site web : https://mmoh2048.github.io/Monte_Carlo_Project_2048/**
+
 Comparaison, à budget de calcul égal, de plusieurs agents Monte Carlo sur le jeu 2048 :
 aléatoire, Flat MC, Flat UCB, UCT naïf et UCT avec nœuds de hasard.
 
@@ -26,7 +28,7 @@ Sous Linux ou macOS, l'activation devient `source .venv/bin/activate`.
 | Lancer une expérience | `python experiments/run.py experiments/configs/e1_budget.toml` | oui |
 | Régénérer les figures | `python analysis/make_figures.py` | oui |
 | Régénérer les tests statistiques | `python analysis/run_tests.py` | oui |
-| Ouvrir le site web (http://localhost:8048) | `python site/serve.py` | oui |
+| Ouvrir le site web sur son PC (http://localhost:8048) | `python site/serve.py` | oui |
 | Enregistrer les parties du site | `python experiments/record.py --n-games 20 --workers 4` | oui |
 | Comparer les méthodes pour le site | `python experiments/compare.py --workers 4` | oui |
 | Mettre à jour les résultats du site | `python analysis/export_site.py` | oui |
