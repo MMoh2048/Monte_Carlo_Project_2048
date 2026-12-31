@@ -98,10 +98,10 @@ export const TOPICS = [
         "Chaque réglage a joué 260 parties, ou 100 pour le choix de la constante d'exploration. Des tests statistiques vérifient ensuite si les écarts peuvent venir du hasard.",
       ]],
       ["Le code est-il disponible ?", [
-        "Le projet est écrit en Python et le site en JavaScript, sans framework. Le lien vers le code sera ajouté ici.",
+        "Oui, <a href=\"https://github.com/MMoh2048/Monte_Carlo_Project_2048\">sur GitHub</a>. Le projet est écrit en Python et le site en JavaScript, sans framework.",
       ]],
       ["Qui a fait ce site ?", [
-        "Deux étudiants, pour un projet sur les méthodes de Monte Carlo.",
+        "C'est un projet universitaire sur les méthodes de Monte Carlo.",
       ]],
     ],
   },
